@@ -1,0 +1,28 @@
+name: Build Geode Mod
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    name: Build (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [win, android64, android32]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Geode mod
+        id: build
+        uses: geode-sdk/build-geode-mod-docker@main
+        with:
+          target: ${{ matrix.target }}
+          sdk: given
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}-geode
+          path: "${{ steps.build.outputs.build-output }}"
